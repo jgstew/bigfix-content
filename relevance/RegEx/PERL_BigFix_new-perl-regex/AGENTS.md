@@ -156,6 +156,49 @@ number of first matches (perl regexes ("a"; "b")) of "aabb"          // 2
   perl regex escape of "a.b*c"                                         // a\.b\*c
   ```
 
+## Matching text stored inside JSON
+
+When the lines you scan are JSON (`.jsonl` logs, transcripts, API dumps), the
+text inside a JSON string carries **literal escape sequences**. A newline is
+the two characters `\n`, a tab is `\t`, and a quote is `\"`. To the regex
+engine, `\n` followed by a word is just more word characters, so `\b` sees no
+boundary:
+
+```
+"config\npassword=Sup3rS3cret"     // stored as: config \ n password=…
+                                   // "npassword" is one word to \b
+```
+
+Use a left boundary that also accepts a preceding JSON escape:
+
+```
+(?:(?<![A-Za-z0-9_])|(?<=\\[nrt]))WORD(?![A-Za-z0-9_])
+```
+
+`\\` in the pattern is one literal backslash, and relevance passes it through
+unchanged. The same applies to quotes around JSON keys and values: allow an
+optional `\\%22` (an escaped `\"`) wherever a quote can appear.
+
+Verified on macOS, Linux and Windows 11.0.7:
+
+```
+number of first matches (perl regex "\bpassword\s*[:=]") of "config\npassword=Sup3rS3cret"                                  // 0: missed
+number of first matches (perl regex "(?:(?<![A-Za-z0-9_])|(?<=\\[nrt]))password\s*[:=]") of "config\npassword=Sup3rS3cret"   // 1
+number of first matches (perl regex "(?:(?<![A-Za-z0-9_])|(?<=\\[nrt]))password\s*[:=]") of "mypassword=Sup3rS3cret"         // 0: still a boundary
+number of first matches (perl regex "password\s*[:=]") of "{\%22password\%22: \%22hunter22\%22}"                             // 0: the \" is in the way
+number of first matches (perl regex "(?:(?<![A-Za-z0-9_])|(?<=\\[nrt]))password(?:\\%22)?\s*[:=]\s*(?:\\%22)?[^\s\\]{6,}") of "{\%22password\%22: \%22hunter22\%22}"   // 1
+```
+
+The JSON itself also adds false positives:
+
+- **UUIDs look like numbers.** A UUID fragment such as `12345678-2222-3333`
+  matches a loose 16-digit card pattern, and JSON logs are full of UUIDs. Two
+  fixes: reject matches next to `-<hex>` with `(?<![0-9A-Fa-f]-)` …
+  `(?![A-Za-z0-9_]|-[0-9A-Fa-f])`, and require consistent separators with a
+  backreference: `\d{4}([ -]?)\d{4}\1\d{4}\1\d{4}`.
+- **Value patterns must stop at a backslash.** Use `[^\s\\]` instead of
+  `\S`, so a value doesn't run on into the next `\n` or `\"`.
+
 ## Guarding on older clients
 
 On a client without perl regex, `perl regex` is an **undefined operator**.
