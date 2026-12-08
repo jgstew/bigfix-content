@@ -11,6 +11,9 @@ write or change a pattern.
 | [POSIX_BigFix_new-posix-regex](POSIX_BigFix_new-posix-regex/AGENTS.md) | `posix regex` | 11.0.3+ | Every target client is 11.0.3+ and you want POSIX syntax that behaves the same on every OS. |
 | [PERL_BigFix_new-perl-regex](PERL_BigFix_new-perl-regex/AGENTS.md) | `perl regex`, `case insensitive perl regex` | Windows 10.0.8+, UNIX 11.0.0+ | You need Perl features: lookaround, lazy quantifiers, `(?:…)`, inline flags. |
 
+Each folder also has runnable `examples.qna` files (Fixlet Debugger format) with
+real qna 11.0.7 answers, plus per-OS files for the cases that differ by OS.
+
 Rules that apply to all three:
 
 - On a client that lacks `posix regex` or `perl regex`, the operator is

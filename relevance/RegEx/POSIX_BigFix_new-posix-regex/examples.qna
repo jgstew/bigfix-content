@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- vim: set syntax=xml: -->
+<!--
+POSIX_BigFix_new-posix-regex: examples with the same answer on macOS, Linux and Windows.
+Cases whose answer differs by OS are in examples_macos.qna, examples_linux.qna and examples_windows.qna.
+Answers are real qna 11.0.7.61 output, evaluated 2026-12-07 with
+bigfix-remote-client-relevance. Each Q: starts with a /* comment */ that says
+what the example shows. E: lines are the error qna returned.
+-->
+<FixletDebuggerFile>
+	<QnAView><![CDATA[
+
+Q: /* posix regex is defined (11.0.3+) */ exists matches (posix regex "a") of "a"
+A: True
+
+Q: /* \d works */ exists matches (posix regex "\d") of "abc 5"
+A: True
+
+Q: /* \s works */ exists matches (posix regex "a\sb") of "a b"
+A: True
+
+Q: /* \w works */ exists matches (posix regex "^\w+$") of "abc"
+A: True
+
+Q: /* \b works: hit */ exists matches (posix regex "\bcat\b") of "a cat sat"
+A: True
+
+Q: /* \b works: rejects embedded word */ exists matches (posix regex "\bcat\b") of "concat"
+A: False
+
+Q: /* BSD word boundary */ exists matches (posix regex "[[:<:]]cat[[:>:]]") of "a cat sat"
+A: True
+
+Q: /* POSIX class digit */ exists matches (posix regex "[[:digit:]]") of "abc 5"
+A: True
+
+Q: /* interval and anchors */ exists matches (posix regex "^x{2,3}$") of "xxx"
+A: True
+
+Q: /* bracket literal dot */ exists matches (posix regex "a[.]b") of "axb"
+A: False
+
+Q: /* empty alternative */ exists matches (posix regex "x(a|)y") of "xy"
+A: True
+
+Q: /* leftmost-longest: Boost on every OS */ concatenation "|" of parenthesized parts of first match (posix regex "^D?(.+)(F)") of "DEFG"
+A: DE|F
+
+Q: /* non-ASCII subject */ exists matches (posix regex "emoji") of "dash — emoji"
+A: True
+
+Q: /* ERROR: backreference */ exists matches (posix regex "^(a)\1$") of "aa"
+E: The expression could not be evaluated: Regex Error - Trailing backslash.
+
+Q: /* ERROR: non-capturing group */ exists matches (posix regex "(?:ab)+") of "abab"
+E: The expression could not be evaluated: Regex Error - No preceding re for repetition op.
+
+Q: /* ERROR: inline flag */ exists matches (posix regex "(?i)abc") of "ABC"
+E: The expression could not be evaluated: Regex Error - No preceding re for repetition op.
+
+Q: /* ERROR: lookahead */ exists matches (posix regex "a(?=b)") of "ab"
+E: The expression could not be evaluated: Regex Error - No preceding re for repetition op.
+
+Q: /* ERROR: lazy quantifier */ exists matches (posix regex "a.*?b") of "axb"
+E: The expression could not be evaluated: Regex Error - No preceding re for repetition op.
+
+Q: /* ERROR: case insensitive posix regex is not defined */ exists matches (case insensitive posix regex "abc") of "ABC"
+E: The operator "case insensitive posix regex" is not defined.
+
+Q: /* case-insensitive workaround: lowercase the subject */ exists matches (posix regex "abc") of ("xABCx" as lowercase)
+A: True
+
+Q: /* posix regex escape */ posix regex escape of "a.b*c"
+A: a\.b\*c
+
+Q: /* match escaped literal text */ exists matches (posix regex (posix regex escape of "a.b")) of "xa.bx"
+A: True
+
+Q: /* escaped literal does not match other text */ exists matches (posix regex (posix regex escape of "a.b")) of "xaxbx"
+A: False
+
+Q: /* capture a group */ parenthesized part 1 of first match (posix regex "a(b+)c") of "xabbcx"
+A: bb
+
+Q: /* matches over-counts */ number of matches (posix regex "[0-9]+") of "1 22 333"
+A: 6
+
+Q: /* \b does not stop the suffix matches */ number of matches (posix regex "\b[0-9]+") of "1 22 333"
+A: 6
+
+Q: /* a consuming boundary gives true counts */ number of matches (posix regex "(^|[^0-9])[0-9]+") of "1 22 333"
+A: 3
+
+Q: /* first matches: one per subject string */ number of first matches (posix regex "[0-9]+") of "1 22 333"
+A: 1
+
+Q: /* posix regexes: several patterns */ number of first matches (posix regexes ("a"; "b")) of "aabb"
+A: 2
+
+Q: /* card number with real word boundaries */ exists matches (posix regex "\b[0-9]{4}[ -]?[0-9]{4}[ -]?[0-9]{4}[ -]?[0-9]{4}\b") of "x 4111 1111 1111 1111 y"
+A: True
+
+Q: /* card pattern rejects a longer digit run */ exists matches (posix regex "\b[0-9]{4}[ -]?[0-9]{4}[ -]?[0-9]{4}[ -]?[0-9]{4}\b") of "x 41111111111111112 y"
+A: False
+
+Q: /* version guard with a plain-regex fallback */ if (version of client >= "11.0.3") then (exists matches (posix regex "\d") of "a5") else (exists matches (regex "[0-9]") of "a5")
+A: True
+
+]]></QnAView>
+</FixletDebuggerFile>

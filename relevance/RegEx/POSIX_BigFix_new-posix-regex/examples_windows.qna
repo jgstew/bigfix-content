@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- vim: set syntax=xml: -->
+<!--
+POSIX_BigFix_new-posix-regex: examples whose answer differs by OS, as answered on Windows Server 2022 x86_64.
+The same questions, with the other OSes' answers, are in the sibling examples_*.qna files.
+Answers are real qna 11.0.7.61 output, evaluated 2026-12-07 with
+bigfix-remote-client-relevance. Each Q: starts with a /* comment */ that says
+what the example shows. E: lines are the error qna returned.
+-->
+<FixletDebuggerFile>
+	<QnAView><![CDATA[
+
+Q: /* same example with plain regex */ concatenation "|" of parenthesized parts of first match (regex "^D?(.+)(F)") of "DEFG"
+A: DE|F
+
+Q: /* dot vs a multi-byte character */ number of matches (posix regex "^.$") of "é"
+A: 0
+
+]]></QnAView>
+</FixletDebuggerFile>

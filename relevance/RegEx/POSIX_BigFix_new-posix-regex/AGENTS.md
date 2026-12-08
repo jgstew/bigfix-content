@@ -162,6 +162,19 @@ exists matches (posix regex "\b[0-9]{4}[ -]?[0-9]{4}[ -]?[0-9]{4}[ -]?[0-9]{4}\b
 The plain-`regex` equivalent, which also works on older clients, is in
 [../POSIX_BigFix_old-regex/AGENTS.md](../POSIX_BigFix_old-regex/AGENTS.md#worked-example).
 
+## Examples
+
+[examples.qna](examples.qna) holds runnable examples whose answer is the same
+on macOS, Linux and Windows. The 2 cases that differ (plain `regex` for
+comparison, and `.` against a multi-byte character) are in
+[examples_macos.qna](examples_macos.qna),
+[examples_linux.qna](examples_linux.qna) and
+[examples_windows.qna](examples_windows.qna). Every answer is real qna
+11.0.7.61 output. Each `Q:` starts with a relevance comment (`/* … */`) saying
+what it shows, and `E:` lines are the error qna returned. Open the files in
+the Fixlet Debugger, or re-evaluate a `Q:` with the commands below. If an
+answer changes on a newer client, update both the example and this doc.
+
 ## Testing
 
 ```bash

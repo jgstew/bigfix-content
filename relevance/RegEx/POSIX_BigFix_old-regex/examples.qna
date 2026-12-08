@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- vim: set syntax=xml: -->
+<!--
+POSIX_BigFix_old-regex: examples with the same answer on macOS, Linux and Windows.
+Cases whose answer differs by OS are in examples_macos.qna, examples_linux.qna and examples_windows.qna.
+Answers are real qna 11.0.7.61 output, evaluated 2026-12-07 with
+bigfix-remote-client-relevance. Each Q: starts with a /* comment */ that says
+what the example shows. E: lines are the error qna returned.
+-->
+<FixletDebuggerFile>
+	<QnAView><![CDATA[
+
+Q: /* literal match */ exists matches (regex "ab+c") of "xabbbcx"
+A: True
+
+Q: /* alternation and optional group */ exists matches (regex "^(cat|dog)s?$") of "dogs"
+A: True
+
+Q: /* anchors */ exists matches (regex "^abc$") of "abc"
+A: True
+
+Q: /* interval */ exists matches (regex "^x{2,3}$") of "xxx"
+A: True
+
+Q: /* bracket expression */ exists matches (regex "^[A-Za-z0-9_-]+$") of "a_b-1"
+A: True
+
+Q: /* negated bracket with literal dot */ exists matches (regex "a[^.]b") of "a.b"
+A: False
+
+Q: /* POSIX class digit */ exists matches (regex "[[:digit:]]") of "abc 5"
+A: True
+
+Q: /* POSIX class space */ exists matches (regex "a[[:space:]]b") of "a b"
+A: True
+
+Q: /* POSIX class alnum plus underscore */ exists matches (regex "^[[:alnum:]_]+$") of "abc_1"
+A: True
+
+Q: /* bracket literal dot */ exists matches (regex "a[.]b") of "axb"
+A: False
+
+Q: /* backslash-escaped plus */ exists matches (regex "a\+b") of "a+b"
+A: True
+
+Q: /* case insensitive regex */ exists matches (case insensitive regex "ABC") of "xabcx"
+A: True
+
+Q: /* escaped quote in pattern */ exists matches (regex "a%22b") of "a%22b"
+A: True
+
+Q: /* NOT PORTABLE: non-capturing group */ exists matches (regex "(?:ab)+") of "abab"
+E: The expression could not be evaluated: Regex Error - No preceding re for repetition op.
+
+Q: /* NOT PORTABLE: inline flag */ exists matches (regex "(?i)abc") of "ABC"
+E: The expression could not be evaluated: Regex Error - No preceding re for repetition op.
+
+Q: /* NOT PORTABLE: lookahead */ exists matches (regex "a(?=b)") of "ab"
+E: The expression could not be evaluated: Regex Error - No preceding re for repetition op.
+
+Q: /* portable optional group instead of empty alternative */ exists matches (regex "x(a)?y") of "xy"
+A: True
+
+Q: /* portable word boundary: hit */ exists matches (regex "(^|[^[:alnum:]_])cat([^[:alnum:]_]|$)") of "a cat sat"
+A: True
+
+Q: /* portable word boundary: whole string */ exists matches (regex "(^|[^[:alnum:]_])cat([^[:alnum:]_]|$)") of "cat"
+A: True
+
+Q: /* portable word boundary: rejects embedded word */ exists matches (regex "(^|[^[:alnum:]_])cat([^[:alnum:]_]|$)") of "concat"
+A: False
+
+Q: /* portable word boundary: extract the word */ parenthesized part 2 of first match (regex "(^|[^[:alnum:]_])(cat)([^[:alnum:]_]|$)") of "a cat sat"
+A: cat
+
+Q: /* capture a group */ parenthesized part 1 of first match (regex "a(b+)c") of "xabbcx"
+A: bb
+
+Q: /* matches returns a match per start position */ matches (regex "[0-9]+") of "1 22 333"
+A: 1
+A: 22
+A: 2
+A: 333
+A: 33
+A: 3
+
+Q: /* so number of matches over-counts */ number of matches (regex "[0-9]+") of "1 22 333"
+A: 6
+
+Q: /* match start positions show the overlap */ (start of it) of matches (regex "[0-9]+") of "1 22 333"
+A: 0
+A: 2
+A: 3
+A: 5
+A: 6
+A: 7
+
+Q: /* a consuming boundary gives true counts */ number of matches (regex "(^|[^0-9])[0-9]+") of "1 22 333"
+A: 3
+
+Q: /* first matches: one per subject string */ number of first matches (regex "[0-9]+") of "1 22 333"
+A: 1
+
+Q: /* first matches over several strings */ number of first matches (regex "[0-9]+") of ("1 22"; "333")
+A: 2
+
+Q: /* regexes: several patterns at once */ number of first matches (regexes ("a"; "b")) of "aabb"
+A: 2
+
+Q: /* non-ASCII subject */ exists matches (regex "emoji") of "dash — emoji"
+A: True
+
+Q: /* portable card-number-shaped token */ exists matches (case insensitive regex "(^|[^[:alnum:]_])[0-9]{4}[ -]?[0-9]{4}[ -]?[0-9]{4}[ -]?[0-9]{4}([^[:alnum:]_]|$)") of "card 4111 1111 1111 1111 exp"
+A: True
+
+]]></QnAView>
+</FixletDebuggerFile>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- vim: set syntax=xml: -->
+<!--
+POSIX_BigFix_old-regex: examples whose answer differs by OS, as answered on macOS x86_64.
+The same questions, with the other OSes' answers, are in the sibling examples_*.qna files.
+Answers are real qna 11.0.7.61 output, evaluated 2026-12-07 with
+bigfix-remote-client-relevance. Each Q: starts with a /* comment */ that says
+what the example shows. E: lines are the error qna returned.
+-->
+<FixletDebuggerFile>
+	<QnAView><![CDATA[
+
+Q: /* NOT PORTABLE: \d */ exists matches (regex "\d") of "abc 5"
+A: False
+
+Q: /* NOT PORTABLE: \s */ exists matches (regex "a\sb") of "a b"
+A: False
+
+Q: /* NOT PORTABLE: \w */ exists matches (regex "^\w+$") of "abc"
+A: False
+
+Q: /* NOT PORTABLE: \b */ exists matches (regex "\bcat\b") of "a cat sat"
+A: False
+
+Q: /* NOT PORTABLE: BSD word boundary */ exists matches (regex "[[:<:]]cat[[:>:]]") of "a cat sat"
+A: True
+
+Q: /* NOT PORTABLE: backreference */ exists matches (regex "^(a)\1$") of "aa"
+A: False
+
+Q: /* NOT PORTABLE: lazy quantifier */ exists matches (regex "a.*?b") of "axb"
+E: The expression could not be evaluated: Regex Error - No preceding re for repetition op.
+
+Q: /* NOT PORTABLE: empty alternative */ exists matches (regex "x(a|)y") of "xy"
+E: The expression could not be evaluated: Regex Error - Unexpected end of expression.
+
+Q: /* leftmost-longest differs: native vs Boost */ concatenation "|" of parenthesized parts of first match (regex "^D?(.+)(F)") of "DEFG"
+A: E|F
+
+Q: /* non-portable card pattern */ exists matches (regex "\b\d{4}[ -]?\d{4}[ -]?\d{4}[ -]?\d{4}\b") of "card 4111 1111 1111 1111 exp"
+A: False
+
+]]></QnAView>
+</FixletDebuggerFile>

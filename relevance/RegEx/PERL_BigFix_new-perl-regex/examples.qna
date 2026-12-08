@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- vim: set syntax=xml: -->
+<!--
+PERL_BigFix_new-perl-regex: examples with the same answer on macOS, Linux and Windows.
+Cases whose answer differs by OS are in examples_macos.qna, examples_linux.qna and examples_windows.qna.
+Answers are real qna 11.0.7.61 output, evaluated 2026-12-07 with
+bigfix-remote-client-relevance. Each Q: starts with a /* comment */ that says
+what the example shows. E: lines are the error qna returned.
+-->
+<FixletDebuggerFile>
+	<QnAView><![CDATA[
+
+Q: /* perl regex is defined */ exists matches (perl regex "a") of "a"
+A: True
+
+Q: /* \d */ exists matches (perl regex "\d") of "a5"
+A: True
+
+Q: /* \s */ exists matches (perl regex "a\sb") of "a b"
+A: True
+
+Q: /* \w */ exists matches (perl regex "^\w+$") of "abc"
+A: True
+
+Q: /* \b: hit */ exists matches (perl regex "\bcat\b") of "a cat sat"
+A: True
+
+Q: /* \b: rejects embedded word */ exists matches (perl regex "\bcat\b") of "concat"
+A: False
+
+Q: /* non-capturing group */ exists matches (perl regex "^(?:ab)+$") of "abab"
+A: True
+
+Q: /* inline case-insensitive flag */ exists matches (perl regex "(?i)abc") of "ABC"
+A: True
+
+Q: /* case insensitive perl regex */ exists matches (case insensitive perl regex "abc") of "ABC"
+A: True
+
+Q: /* extended-mode flag */ exists matches (perl regex "(?x) a b c") of "abc"
+A: True
+
+Q: /* lookahead */ exists matches (perl regex "a(?=b)") of "ab"
+A: True
+
+Q: /* negative lookahead */ exists matches (perl regex "a(?!b)") of "ab"
+A: False
+
+Q: /* lookbehind */ exists matches (perl regex "(?<=a)b") of "ab"
+A: True
+
+Q: /* negative lookbehind */ exists matches (perl regex "(?<!a)b") of "ab"
+A: False
+
+Q: /* lazy quantifier */ parenthesized part 1 of first match (perl regex "%22(.*?)%22") of "%22a%22 %22b%22"
+A: a
+
+Q: /* greedy quantifier, for contrast */ parenthesized part 1 of first match (perl regex "%22(.*)%22") of "%22a%22 %22b%22"
+A: a" "b
+
+Q: /* backreference */ exists matches (perl regex "^(a)\1$") of "aa"
+A: True
+
+Q: /* atomic group */ exists matches (perl regex "(?>a+)b") of "aab"
+A: True
+
+Q: /* named group (not on Windows 10.x) */ parenthesized part 1 of first match (perl regex "(?<n>b+)") of "abbc"
+A: bb
+
+Q: /* possessive quantifier (not on Windows 10.x) */ exists matches (perl regex "a++b") of "aab"
+A: True
+
+Q: /* string anchors */ exists matches (perl regex "\Aabc\z") of "abc"
+A: True
+
+Q: /* POSIX class inside perl */ exists matches (perl regex "[[:digit:]]") of "5"
+A: True
+
+Q: /* non-ASCII subject */ exists matches (perl regex "ab") of "x — ab"
+A: True
+
+Q: /* unicode property is not supported */ exists matches (perl regex "\p{L}") of "é"
+A: False
+
+Q: /* ERROR: (*UTF8) verb */ number of matches (perl regex "(*UTF8)^.$") of "é"
+E: The expression could not be evaluated: Regex Error - Unknown error.
+
+Q: /* ERROR: invalid pattern */ exists matches (perl regex "a(") of "a"
+E: The expression could not be evaluated: Regex Error - Parenthesis imbalance.
+
+Q: /* perl regex escape */ perl regex escape of "a.b*c"
+A: a\.b\*c
+
+Q: /* match escaped literal text */ exists matches (perl regex (perl regex escape of "a.b")) of "xa.bx"
+A: True
+
+Q: /* matches over-counts */ number of matches (perl regex "[0-9]+") of "1 22 333"
+A: 6
+
+Q: /* lookbehind does not stop the suffix matches */ matches (perl regex "(?<![0-9])[0-9]+") of "1 22 333"
+A: 1
+A: 22
+A: 2
+A: 333
+A: 33
+A: 3
+
+Q: /* a consuming boundary gives true counts */ number of matches (perl regex "(^|[^0-9])[0-9]+") of "1 22 333"
+A: 3
+
+Q: /* lookbehind works for extraction */ parenthesized part 1 of first match (perl regex "(?<![0-9])([0-9]{3})(?![0-9])") of "1234 567"
+A: 567
+
+Q: /* first matches: one per subject string */ number of first matches (perl regex "[0-9]+") of "1 22 333"
+A: 1
+
+Q: /* perl regexes: several patterns */ number of first matches (perl regexes ("a"; "b")) of "aabb"
+A: 2
+
+Q: /* JSON text: plain \b misses a word after an escaped newline */ number of first matches (perl regex "\bpassword\s*[:=]") of "config\npassword=Sup3rS3cret"
+A: 0
+
+Q: /* JSON text: escape-aware boundary */ number of first matches (perl regex "(?:(?<![A-Za-z0-9_])|(?<=\\[nrt]))password\s*[:=]") of "config\npassword=Sup3rS3cret"
+A: 1
+
+Q: /* JSON text: escape-aware boundary still rejects an embedded word */ number of first matches (perl regex "(?:(?<![A-Za-z0-9_])|(?<=\\[nrt]))password\s*[:=]") of "mypassword=Sup3rS3cret"
+A: 0
+
+Q: /* JSON text: an escaped quote blocks a plain pattern */ number of first matches (perl regex "password\s*[:=]") of "{\%22password\%22: \%22hunter22\%22}"
+A: 0
+
+Q: /* JSON text: allow optional escaped quotes */ number of first matches (perl regex "(?:(?<![A-Za-z0-9_])|(?<=\\[nrt]))password(?:\\%22)?\s*[:=]\s*(?:\\%22)?[^\s\\]{6,}") of "{\%22password\%22: \%22hunter22\%22}"
+A: 1
+
+Q: /* card pattern that rejects UUID fragments: UUID */ exists matches (perl regex "(?:(?<![A-Za-z0-9_])|(?<=\\[nrt]))(?<![0-9A-Fa-f]-)(?:4\d{3}|5[1-5]\d{2}|2[2-7]\d{2})([ -]?)\d{4}\1\d{4}\1\d{4}(?![A-Za-z0-9_]|-[0-9A-Fa-f])") of "id 12345678-2222-3333-4444-555566667777"
+A: False
+
+Q: /* card pattern that rejects UUID fragments: card */ exists matches (perl regex "(?:(?<![A-Za-z0-9_])|(?<=\\[nrt]))(?<![0-9A-Fa-f]-)(?:4\d{3}|5[1-5]\d{2}|2[2-7]\d{2})([ -]?)\d{4}\1\d{4}\1\d{4}(?![A-Za-z0-9_]|-[0-9A-Fa-f])") of "card 4111 1111 1111 1111 exp"
+A: True
+
+Q: /* version guard */ if (version of client >= "11.0") then (exists matches (perl regex "a") of "a") else false
+A: True
+
+]]></QnAView>
+</FixletDebuggerFile>

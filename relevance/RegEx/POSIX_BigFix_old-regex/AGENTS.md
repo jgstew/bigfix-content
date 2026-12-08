@@ -189,6 +189,19 @@ macOS endpoint:
   express. `posix regex` and `perl regex` (11.x) handled non-ASCII text on
   every tested OS.
 
+## Examples
+
+[examples.qna](examples.qna) holds runnable examples whose answer is the same
+on macOS, Linux and Windows. The 10 cases that differ by OS are in
+[examples_macos.qna](examples_macos.qna),
+[examples_linux.qna](examples_linux.qna) and
+[examples_windows.qna](examples_windows.qna), with each OS's real answer.
+Every answer is real qna 11.0.7.61 output. Each `Q:` starts with a relevance
+comment (`/* … */`) saying what it shows, and `E:` lines are the error qna
+returned. Open the files in the Fixlet Debugger, or re-evaluate a `Q:` with
+the commands below. If an answer changes on a newer client, update both the
+example and this doc.
+
 ## Testing
 
 Check syntax and lint first:
