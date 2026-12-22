@@ -1,13 +1,37 @@
-# Set update schedule for GitHub Actions
+---
+# Dependency-update pull requests for this repo's tooling.
+#
+# The 7-day cooldown is the point, not a courtesy: a release published minutes
+# ago is the likeliest to be a compromised one. GitHub supports cooldown
+# default-days for both ecosystems below (checked against GitHub's docs on
+# 2026-12-21).
+# https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
 version: 2
-
-# https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
 updates:
-  # Maintain dependencies for GitHub Actions
+  # Updates the SHA-pinned actions in .github/workflows/ and their
+  # version comments.
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "daily"
-    # Add assignees
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+    assignees:
+      - "jgstew"
+
+  # Updates each hook's `rev:` in .pre-commit-config.yaml; SHA-pinned revs
+  # get their `# frozen: vX` comment updated too.
+  - package-ecosystem: "pre-commit"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
     assignees:
       - "jgstew"

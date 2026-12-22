@@ -13,6 +13,8 @@ repos:
       - id: check-added-large-files
         args: ["--maxkb=500"]
       - id: check-case-conflict
+      # people clone this repo on Windows too:
+      - id: check-illegal-windows-names
       - id: check-merge-conflict
       - id: check-xml
       - id: end-of-file-fixer
@@ -23,7 +25,7 @@ repos:
       - id: detect-private-key
 
   - repo: https://github.com/jgstew/pre-commit-bigfix
-    rev: e2be9a8e47a2e9862c1f34a63b9a9467d6e79516  # frozen: v1.13.0
+    rev: 9d4148c4e9adfd3cbab9138d6c431bc64f97eec1  # frozen: v2.8.0
     hooks:
       - id: bes-schema-validate
       - id: bes-actionscript-lint-schclass
@@ -43,6 +45,14 @@ repos:
           (?x)^(
             fixlet/RESTAPI_\ Generate\ uninstall\ tasks\ for\ all\ MSI\ applications\ on\ target\ computer\ -\ Windows\.bes
           )$
+      # Risk triage (unhashed downloads, encoded payloads, secrets, ...).
+      # Report-only for now: 22 existing files score HIGH (>= 50), much of it
+      # legitimately powerful content. verbose shows the scores on every run;
+      # the high --fail-score keeps it from failing. Lower it to the default
+      # 50 once the known HIGH files have `pre-commit-skip` markers.
+      - id: bes-content-score-risk
+        args: ["--fail-score", "1000"]
+        verbose: true
 
   - repo: https://github.com/jgstew/pre-commit-jgstew
     rev: a04f4ccc5f9af2d1cda1dd5c519bb3888439648b  # frozen: v2.3.0
@@ -69,7 +79,7 @@ repos:
         args: [-c=.yamllint.yaml]
 
   - repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: 4f85d46a92dc17713078e5de73f8a13190edf6fc  # frozen: 0.38.2
+    rev: d1da4c0f8c655437c971dd11256394e34b4dbedd  # frozen: 0.40.0
     hooks:
       - id: check-github-workflows
         args: ["--verbose"]
