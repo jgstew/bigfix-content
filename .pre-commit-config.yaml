@@ -25,7 +25,7 @@ repos:
       - id: detect-private-key
 
   - repo: https://github.com/jgstew/pre-commit-bigfix
-    rev: 9d4148c4e9adfd3cbab9138d6c431bc64f97eec1  # frozen: v2.8.0
+    rev: 88083fb8fb3f5701107ee9604d8d49214ce0dd0a  # frozen: v2.8.1
     hooks:
       - id: bes-schema-validate
       - id: bes-actionscript-lint-schclass
